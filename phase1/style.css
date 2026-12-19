@@ -1,0 +1,28 @@
+body {
+    background: #eef2f6;
+}
+
+header {
+    background: #f7c200;
+    border-bottom: 8px solid #1b1f24;
+}
+
+main {
+    max-width: 720px;
+}
+
+.btn-primary {
+    --bs-btn-bg: #17365d;
+    --bs-btn-border-color: #17365d;
+    --bs-btn-hover-bg: #0f2541;
+    --bs-btn-hover-border-color: #0f2541;
+    --bs-btn-active-bg: #0f2541;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #17365d;
+    --bs-btn-border-color: #17365d;
+    --bs-btn-hover-bg: #17365d;
+    --bs-btn-hover-border-color: #17365d;
+    --bs-btn-active-bg: #17365d;
+}
