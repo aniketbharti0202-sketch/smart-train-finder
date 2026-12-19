@@ -130,3 +130,8 @@
         padding-bottom: 180px;
     }
 }
+
+.seat[hidden],
+.coach[hidden] {
+    display: none;
+}

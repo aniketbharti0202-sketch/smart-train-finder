@@ -40,3 +40,47 @@ function selectSeat(button) {
 seatButtons.forEach(button => {
     button.addEventListener("click", () => selectSeat(button));
 });
+
+// Filters
+const filterStatus = document.getElementById("filter-status");
+const filterCoach = document.getElementById("filter-coach");
+const filterBerth = document.getElementById("filter-berth");
+const filterReset = document.getElementById("filter-reset");
+const filterCount = document.getElementById("filter-count");
+const filterEmpty = document.getElementById("filter-empty");
+
+function applyFilters() {
+    let shown = 0;
+
+    seatButtons.forEach(button => {
+        const data = button.dataset;
+        const show =
+            (filterStatus.value === "all" || data.status === filterStatus.value) &&
+            (filterCoach.value === "all" || data.coach === filterCoach.value) &&
+            (filterBerth.value === "all" || data.berthCode === filterBerth.value);
+
+        button.hidden = !show;
+        if (show) shown++;
+    });
+
+    // Hide a coach box when none of its seats match
+    document.querySelectorAll(".coach").forEach(coach => {
+        coach.hidden = !coach.querySelector(".seat:not([hidden])");
+    });
+
+    filterCount.textContent = `Showing ${shown} of ${seatButtons.length} seats`;
+    filterEmpty.hidden = shown !== 0;
+}
+
+[filterStatus, filterCoach, filterBerth].forEach(select => {
+    select.addEventListener("change", applyFilters);
+});
+
+filterReset.addEventListener("click", () => {
+    filterStatus.value = "all";
+    filterCoach.value = "all";
+    filterBerth.value = "all";
+    applyFilters();
+});
+
+applyFilters();

@@ -92,6 +92,15 @@ class PageTests(TestCase):
         self.assertContains(response, "Coach S2")
         self.assertContains(response, "Vacant (1)")
 
+    def test_seat_page_has_filters(self):
+        today = timezone.localdate()
+        response = self.client.get(
+            f"/train/00001/?source=GWL&destination=BPL&date={today}&class=SL")
+        self.assertContains(response, 'id="filter-status"')
+        self.assertContains(response, '<option value="S4">S4</option>')
+        self.assertContains(response, '<option value="LB">Lower</option>')
+        self.assertContains(response, 'data-berth-code="MB"', count=2)
+
     def test_seat_page_with_bad_date(self):
         response = self.client.get("/train/00001/?source=GWL&destination=BPL&date=x")
         self.assertContains(response, "Check the stations and date")

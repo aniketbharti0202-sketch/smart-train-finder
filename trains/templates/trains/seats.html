@@ -31,6 +31,7 @@
         </p>
 
         {% if report.rows %}
+        {% regroup report.rows by coach as coaches %}
         <ul class="legend mb-3">
             <li><span class="legend-box seat-vacant"></span>Vacant ({{ report.counts.vacant }})</li>
             <li><span class="legend-box seat-partial"></span>Partial ({{ report.counts.partial }})</li>
@@ -38,9 +39,41 @@
             <li><span class="legend-box seat-unknown"></span>Unknown ({{ report.counts.unknown }})</li>
         </ul>
 
+        <div class="card card-body mb-3" id="seat-filters">
+            <div class="row g-2 align-items-end">
+                <div class="col-6 col-md-3">
+                    <label for="filter-status" class="form-label mb-1">Show</label>
+                    <select class="form-select" id="filter-status">
+                        <option value="all">All seats</option>
+                        <option value="vacant">Completely vacant</option>
+                        <option value="partial">Partially vacant</option>
+                        <option value="occupied">Occupied</option>
+                        <option value="unknown">Unknown</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="filter-coach" class="form-label mb-1">Coach</label>
+                    <select class="form-select" id="filter-coach">
+                        <option value="all">All coaches</option>
+                        {% for coach in coaches %}<option value="{{ coach.grouper }}">{{ coach.grouper }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="filter-berth" class="form-label mb-1">Berth</label>
+                    <select class="form-select" id="filter-berth">
+                        <option value="all">All berths</option>
+                        {% for code, name in report.berths %}<option value="{{ code }}">{{ name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <button type="button" class="btn btn-outline-primary w-100" id="filter-reset">Reset</button>
+                </div>
+            </div>
+            <p class="small mt-2 mb-0" id="filter-count" aria-live="polite"></p>
+        </div>
+
         <div class="row g-4">
             <div class="col-lg-8">
-                {% regroup report.rows by coach as coaches %}
                 {% for coach in coaches %}
                 <section class="coach">
                     <h2 class="coach-title">Coach {{ coach.grouper }}</h2>
@@ -48,7 +81,7 @@
                         {% for row in coach.list %}
                         <button type="button" class="seat seat-{{ row.status }}"
                                 data-coach="{{ row.coach }}" data-seat="{{ row.seat }}"
-                                data-berth="{{ row.berth }}" data-status="{{ row.status }}"
+                                data-berth="{{ row.berth }}" data-berth-code="{{ row.berth_code }}" data-status="{{ row.status }}"
                                 data-vacant="{{ row.vacant }}" data-occupied="{{ row.occupied }}"
                                 data-note="{{ row.note }}" aria-pressed="false"
                                 aria-label="Seat {{ row.coach }}-{{ row.seat }}, {{ row.berth }}, {{ row.status }}">
@@ -59,6 +92,7 @@
                     </div>
                 </section>
                 {% endfor %}
+                <p class="alert alert-secondary" id="filter-empty" hidden>No seats match these filters.</p>
             </div>
 
             <div class="col-lg-4">

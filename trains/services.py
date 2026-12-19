@@ -127,5 +127,7 @@ def build_report(train, travel_date, from_code, to_code, travel_class, now=None)
     for row in rows:
         counts[row["status"]] += 1
 
+    berths = sorted({(row["berth_code"], row["berth"]) for row in rows})
+
     return {"start": start, "end": end, "journey_date": journey_date,
-            "label": label, "rows": rows, "counts": counts}
+            "label": label, "rows": rows, "counts": counts, "berths": berths}
