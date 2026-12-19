@@ -67,12 +67,8 @@
                 {{ result.start.departure|time:"H:i" }} {{ source }} to
                 {{ result.end.arrival|time:"H:i" }} {{ destination }} ({{ result.duration }})
             </p>
-            {% if result.train.number == "00001" %}
-            <p class="small mb-2">SAMPLE train</p>
-            <button type="button" class="btn btn-outline-primary show-seats" data-from="{{ source }}" data-to="{{ destination }}">Show SAMPLE seats</button>
-            {% else %}
-            <p class="small mb-0">Timetable as of {{ result.train.timetable_date|date:"d M Y"|default:"unknown date" }}. Seat status: Unknown.</p>
-            {% endif %}
+            <p class="small mb-2">Timetable as of {{ result.train.timetable_date|date:"d M Y"|default:"unknown date" }}</p>
+            <a class="btn btn-outline-primary" href="{% url 'seats' result.train.number %}?source={{ source }}&destination={{ destination }}&date={{ date }}&class={{ travel_class }}">View seats</a>
         </div>
         {% empty %}
         <p class="alert alert-secondary">No direct train found in the imported data.</p>

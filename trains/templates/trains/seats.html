@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seats: {{ train.number }} {{ train.name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'trains/style.css' %}">
+</head>
+<body>
+    <header class="text-center py-4 px-3">
+        <h1 class="h2 fw-bold">{{ train.number }} {{ train.name }}</h1>
+        <p class="mb-0">{{ source }} to {{ destination }}</p>
+    </header>
+
+    <main class="container my-4">
+        <p><a href="{% url 'home' %}?source={{ source }}&destination={{ destination }}&date={{ date }}&class={{ travel_class }}">Back to results</a></p>
+
+        {% if not report %}
+        <p class="alert alert-danger">Check the stations and date, then search again.</p>
+        {% else %}
+        <p>
+            Data:
+            {% if report.label == "SAMPLE" %}<span class="badge text-bg-info">SAMPLE</span>
+            {% elif report.label == "LIVE" %}<span class="badge text-bg-success">LIVE</span>
+            {% elif report.label == "OUTDATED" %}<span class="badge text-bg-warning">OUTDATED</span>
+            {% else %}<span class="badge text-bg-secondary">NO DATA</span>{% endif %}
+            &nbsp; Class: {{ travel_class }} &nbsp; Journey starts: {{ report.journey_date|date:"d M Y" }}
+        </p>
+
+        {% for row in report.rows %}
+        <div class="card card-body mb-2">
+            <div class="d-flex justify-content-between">
+                <strong>{{ row.coach }}-{{ row.seat }} ({{ row.berth }})</strong>
+                {% if row.status == "vacant" %}<span class="badge text-bg-success">Vacant</span>
+                {% elif row.status == "partial" %}<span class="badge text-bg-warning">Partial</span>
+                {% elif row.status == "occupied" %}<span class="badge text-bg-danger">Occupied</span>
+                {% else %}<span class="badge text-bg-secondary">Unknown</span>{% endif %}
+            </div>
+            {% if row.vacant %}<div class="small">Vacant: {{ row.vacant }}</div>{% endif %}
+            {% if row.occupied %}<div class="small">Occupied: {{ row.occupied }}</div>{% endif %}
+            {% if row.note %}<div class="small">{{ row.note }}</div>{% endif %}
+        </div>
+        {% empty %}
+        <p class="alert alert-secondary">No seat data for this train and class yet.</p>
+        {% endfor %}
+        {% endif %}
+    </main>
+</body>
+</html>
