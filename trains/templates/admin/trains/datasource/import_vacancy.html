@@ -1,0 +1,35 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+    <a href="{% url 'admin:trains_datasource_changelist' %}">Data sources</a> &rsaquo;
+    Import vacancy CSV
+</div>
+{% endblock %}
+
+{% block content %}
+<p>One row per booking, with these columns:
+<code>train_no, journey_date, coach, seat, from_station, to_station</code>.
+<code>journey_date</code> is the day the train leaves its first station (YYYY-MM-DD).
+A seat with no bookings gets one row with empty <code>from_station</code> and <code>to_station</code>.
+A seat is imported only if all its rows are valid. Seats not in the file are left untouched.</p>
+
+{% if error %}<p class="errornote">{{ error }}</p>{% endif %}
+
+{% if report %}
+<div class="module">
+    <h2>Result</h2>
+    <p><strong>{{ report.summary }}</strong></p>
+    {% if report.skipped %}
+    <ul>{% for problem in report.skipped %}<li>{{ problem }}</li>{% endfor %}</ul>
+    {% endif %}
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Import">
+</form>
+{% endblock %}
