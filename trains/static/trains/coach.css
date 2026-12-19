@@ -1,0 +1,132 @@
+/* Coach layout and seat colours */
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.legend-box {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    border-radius: 3px;
+    vertical-align: -2px;
+}
+
+.coach {
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #ffffff;
+    border: 2px solid #17365d;
+    border-radius: 24px 24px 12px 12px;
+}
+
+.coach-title {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 8px;
+}
+
+.seat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 4px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.seat-no {
+    font-size: 1rem;
+    line-height: 1.1;
+}
+
+.seat-berth {
+    font-size: 0.7rem;
+    font-weight: 400;
+}
+
+/* A symbol as well as a colour, so colour is not the only signal */
+.seat::after {
+    position: absolute;
+    top: 2px;
+    right: 5px;
+    font-size: 0.7rem;
+}
+
+.seat-vacant   { background: #198754; color: #ffffff; }
+.seat-partial  { background: #ffc107; color: #1b1f24; }
+.seat-occupied { background: #dc3545; color: #ffffff; }
+.seat-unknown  { background: #6c757d; color: #ffffff; }
+
+.seat-vacant::after   { content: "\2713"; }
+.seat-partial::after  { content: "~"; }
+.seat-occupied::after { content: "\2715"; }
+.seat-unknown::after  { content: "?"; }
+
+/* Legend boxes use the same colours but no symbol */
+.legend-box::after {
+    content: none;
+}
+
+.seat:focus-visible {
+    outline: 3px solid #17365d;
+    outline-offset: 2px;
+}
+
+.seat.selected {
+    border-color: #17365d;
+    box-shadow: 0 0 0 3px #f7c200;
+}
+
+.seat-panel {
+    background: #ffffff;
+    border: 1px solid #c8d0d9;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+@media (min-width: 992px) {
+    .seat-panel {
+        position: sticky;
+        top: 16px;
+    }
+}
+
+/* On phones the panel is a bar at the bottom, shown after a seat is tapped */
+@media (max-width: 991.98px) {
+    .seat-panel {
+        display: none;
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10;
+        border-radius: 12px 12px 0 0;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.2);
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .seat-panel.has-selection {
+        display: block;
+    }
+
+    main {
+        padding-bottom: 180px;
+    }
+}

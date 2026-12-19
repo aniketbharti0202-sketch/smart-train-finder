@@ -107,6 +107,7 @@ def build_report(train, travel_date, from_code, to_code, travel_class, now=None)
             "coach": seat.coach.number,
             "seat": seat.number,
             "berth": seat.get_berth_display(),
+            "berth_code": seat.berth,
             "status": result.status,
             "vacant": ranges_text(result.vacant, codes),
             "occupied": ranges_text(result.occupied, codes),
@@ -122,5 +123,9 @@ def build_report(train, travel_date, from_code, to_code, travel_class, now=None)
     else:
         label = "SAMPLE"
 
+    counts = {name: 0 for name in ("vacant", "partial", "occupied", "unknown")}
+    for row in rows:
+        counts[row["status"]] += 1
+
     return {"start": start, "end": end, "journey_date": journey_date,
-            "label": label, "rows": rows}
+            "label": label, "rows": rows, "counts": counts}

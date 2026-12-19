@@ -80,6 +80,18 @@ class PageTests(TestCase):
         self.assertContains(response, "S3-41")
         self.assertContains(response, "SAMPLE")
 
+    def test_seat_page_has_coloured_clickable_seats(self):
+        today = timezone.localdate()
+        response = self.client.get(
+            f"/train/00001/?source=GWL&destination=BPL&date={today}&class=SL")
+        self.assertContains(response, 'class="seat seat-vacant"')
+        self.assertContains(response, 'class="seat seat-partial"', count=3)
+        self.assertContains(response, 'class="seat seat-occupied"', count=1)
+        self.assertContains(response, 'class="seat seat-unknown"', count=1)
+        self.assertContains(response, 'data-vacant="BINA to BPL"')
+        self.assertContains(response, "Coach S2")
+        self.assertContains(response, "Vacant (1)")
+
     def test_seat_page_with_bad_date(self):
         response = self.client.get("/train/00001/?source=GWL&destination=BPL&date=x")
         self.assertContains(response, "Check the stations and date")
