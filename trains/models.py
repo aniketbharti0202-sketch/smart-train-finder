@@ -1,4 +1,4 @@
-
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -164,3 +164,39 @@ class Reservation(models.Model):
 
     def __str__(self):
         return f"{self.seat}: {self.from_stop.station.code} to {self.to_stop.station.code}"
+
+
+class SavedSearch(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="saved_searches")
+    source = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="+")
+    destination = models.ForeignKey(Station, on_delete=models.CASCADE, related_name="+")
+    travel_class = models.CharField(max_length=2, choices=Coach.CLASSES, default="SL")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "source", "destination", "travel_class"],
+                name="unique_saved_search"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} {self.source.code} to {self.destination.code} {self.travel_class}"
+
+
+class FavouriteTrain(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="favourite_trains")
+    train = models.ForeignKey(Train, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "train"], name="unique_favourite"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} likes {self.train}"

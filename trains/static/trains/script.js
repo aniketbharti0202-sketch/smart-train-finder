@@ -1,4 +1,4 @@
-const form = document.querySelector("form");
+const form = document.getElementById("search-form");
 const source = document.getElementById("source");
 const destination = document.getElementById("destination");
 const dateInput = document.getElementById("date");
@@ -26,7 +26,6 @@ swapButton.addEventListener("click", function () {
     source.value = destination.value;
     destination.value = oldSource;
     message.classList.add("d-none");
-    clearSeats();
 });
 
 form.addEventListener("submit", function (event) {
@@ -41,11 +40,4 @@ form.addEventListener("submit", function (event) {
         event.preventDefault();
         showMessage("From and To must be different stations.", "danger");
     }
-});
-
-document.querySelectorAll(".show-seats").forEach(button => {
-    button.addEventListener("click", () => {
-        clearSeats();
-        showSeats(button.dataset.from, button.dataset.to);
-    });
 });

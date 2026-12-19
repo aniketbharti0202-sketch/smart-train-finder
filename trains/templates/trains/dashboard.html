@@ -1,0 +1,46 @@
+{% extends "trains/base.html" %}
+
+{% block title %}My dashboard{% endblock %}
+
+{% block header %}
+<header class="text-center py-4 px-3">
+    <h1 class="h2 fw-bold">My dashboard</h1>
+    <p class="mb-0">Signed in as {{ user.username }}</p>
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="h5">Saved searches</h2>
+{% for item in searches %}
+<div class="card card-body mb-2 flex-row justify-content-between align-items-center gap-2">
+    <div>
+        <strong>{{ item.source.code }} to {{ item.destination.code }}</strong>
+        <span class="small">({{ item.get_travel_class_display }})</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-primary" href="{% url 'home' %}?source={{ item.source.code }}&destination={{ item.destination.code }}&date={{ today }}&class={{ item.travel_class }}">Search again</a>
+        <form method="post" action="{% url 'delete_search' item.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'dashboard' %}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+    </div>
+</div>
+{% empty %}
+<p class="alert alert-secondary">No saved searches yet. Search for trains and click "Save this search".</p>
+{% endfor %}
+
+<h2 class="h5 mt-4">Favourite trains</h2>
+{% for item in favourites %}
+<div class="card card-body mb-2 flex-row justify-content-between align-items-center gap-2">
+    <strong>{{ item.train.number }} {{ item.train.name }}</strong>
+    <form method="post" action="{% url 'favourite' item.train.number %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'dashboard' %}">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+    </form>
+</div>
+{% empty %}
+<p class="alert alert-secondary">No favourite trains yet. Click "Save train" on a search result.</p>
+{% endfor %}
+{% endblock %}

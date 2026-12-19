@@ -1,21 +1,18 @@
+{% extends "trains/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Seats: {{ train.number }} {{ train.name }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'trains/style.css' %}">
-    <link rel="stylesheet" href="{% static 'trains/coach.css' %}">
-</head>
-<body>
-    <header class="text-center py-4 px-3">
-        <h1 class="h2 fw-bold">{{ train.number }} {{ train.name }}</h1>
-        <p class="mb-0">{{ source }} to {{ destination }}</p>
-    </header>
 
-    <main class="container my-4">
+{% block title %}Seats: {{ train.number }} {{ train.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'trains/coach.css' %}">{% endblock %}
+{% block main_class %}main-wide{% endblock %}
+
+{% block header %}
+<header class="text-center py-4 px-3">
+    <h1 class="h2 fw-bold">{{ train.number }} {{ train.name }}</h1>
+    <p class="mb-0">{{ source }} to {{ destination }}</p>
+</header>
+{% endblock %}
+
+{% block content %}
         <p><a href="{% url 'home' %}?source={{ source }}&destination={{ destination }}&date={{ date }}&class={{ travel_class }}">Back to results</a></p>
 
         {% if not report %}
@@ -110,8 +107,8 @@
         <p class="alert alert-secondary">No seat data for this train and class yet.</p>
         {% endif %}
         {% endif %}
-    </main>
+{% endblock %}
 
-    <script src="{% static 'trains/coach.js' %}"></script>
-</body>
-</html>
+{% block scripts %}
+<script src="{% static 'trains/coach.js' %}"></script>
+{% endblock %}

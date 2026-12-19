@@ -1,0 +1,22 @@
+{% extends "trains/base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block header %}
+<header class="text-center py-4 px-3"><h1 class="h2 fw-bold">Create an account</h1></header>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="card card-body shadow-sm mx-auto" style="max-width: 420px">
+    {% csrf_token %}
+    {% for field in form %}
+    <label for="{{ field.id_for_label }}" class="form-label {% if not forloop.first %}mt-3{% endif %}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+    {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary mt-4">Register</button>
+    <p class="small mt-3 mb-0">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+</form>
+{% endblock %}
