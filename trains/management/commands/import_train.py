@@ -1,144 +1,82 @@
-
 import csv
-from datetime import datetime, time
+import glob
+from collections import Counter
+from datetime import date, datetime
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from trains.models import Train, Station, TrainStop
+from trains.models import Station, Train, TrainStop
 
 
 class Command(BaseCommand):
-    help = "Import train timetable from CSV"
+    help = "Imports the latest run of each train from its CSV file"
 
     def add_arguments(self, parser):
-        parser.add_argument("csv_file", type=str)
+        parser.add_argument("files", nargs="+", help="CSV files, or patterns like data\\*.csv")
+        parser.add_argument("--since", help="Skip trains whose latest run is before this date (YYYY-MM-DD)")
 
     def handle(self, *args, **options):
-        csv_file = options["csv_file"]
+        since = date.fromisoformat(options["since"]) if options["since"] else None
 
-        try:
-            with open(csv_file, "r", encoding="utf-8-sig", newline="") as file:
-                reader = csv.DictReader(file)
-                rows = list(reader)
-        except FileNotFoundError:
-            raise CommandError(f"CSV file not found: {csv_file}")
+        paths = []
+        for pattern in options["files"]:
+            paths += sorted(glob.glob(pattern)) or [pattern]
 
+        counts = Counter()
+        for path in paths:
+            try:
+                result = self.import_file(path, since)
+            except (OSError, KeyError, ValueError) as error:
+                self.stdout.write(self.style.WARNING(f"{path}: unreadable ({error!r})"))
+                result = "unreadable"
+            counts[result] += 1
+
+        self.stdout.write(self.style.SUCCESS(
+            f"Done: {counts['imported']} imported, {counts['old']} old, "
+            f"{counts['unclear']} unclear route, {counts['empty']} empty, "
+            f"{counts['unreadable']} unreadable"))
+
+    @transaction.atomic
+    def import_file(self, path, since):
+        with open(path, newline="", encoding="utf-8-sig") as file:
+            rows = [row for row in csv.DictReader(file) if row["date"]]
         if not rows:
-            raise CommandError("CSV file is empty.")
+            self.stdout.write(self.style.WARNING(f"{path}: no data"))
+            return "empty"
 
-        required_columns = {
-            "date", "train_no", "train_name", "seq",
-            "station_code", "halts_here",
-            "sch_arrival", "sch_arrival_date", "sch_departure"
-        }
+        latest = max(row["date"] for row in rows)
+        run_date = date.fromisoformat(latest)
+        if since and run_date < since:
+            self.stdout.write(f"{path}: old (last run {run_date}), skipped")
+            return "old"
 
-        missing = required_columns - set(rows[0].keys())
-        if missing:
-            raise CommandError(
-                f"Missing CSV columns: {', '.join(sorted(missing))}"
-            )
+        halts = [row for row in rows
+                 if row["date"] == latest and row["halts_here"] == "1"]
+        codes = [row["station_code"] for row in halts]
+        if len(halts) < 2 or len(codes) != len(set(codes)):
+            self.stdout.write(self.style.WARNING(f"{path}: skipped, unclear route"))
+            return "unclear"
 
-        # Find the latest timetable run date
-        latest_date = max(
-            datetime.strptime(row["date"], "%Y-%m-%d").date()
-            for row in rows
+        train, _ = Train.objects.update_or_create(
+            number=halts[0]["train_no"],
+            defaults={"name": halts[0]["train_name"], "timetable_date": run_date},
         )
+        train.stops.all().delete()
 
-        # Keep only records from the latest run
-        latest_rows = [
-            row for row in rows
-            if datetime.strptime(row["date"], "%Y-%m-%d").date()
-            == latest_date
-        ]
-
-        # Keep only stations where the train actually stops
-        stops = [
-            row for row in latest_rows
-            if int(row["halts_here"]) == 1
-        ]
-
-        # Sort stations by their sequence number
-        stops.sort(key=lambda row: float(row["seq"]))
-
-        if not stops:
-            raise CommandError("No valid train stops found.")
-
-        # Preserve leading zero in train number
-        train_number = str(int(stops[0]["train_no"])).zfill(5)
-        train_name = stops[0]["train_name"].strip()
-
-        with transaction.atomic():
-
-            # Create train or update existing train
-            train, created = Train.objects.update_or_create(
-                number=train_number,
-                defaults={
-                    "name": train_name,
-                    "timetable_date": latest_date,
-                }
-            )
-
-            imported_orders = []
-
-            for order, row in enumerate(stops, start=1):
-
-                station_code = row["station_code"].strip()
-
-                # Create station if it does not exist.
-                # Existing station names will be preserved.
-                station, _ = Station.objects.get_or_create(
-                    code=station_code,
-                    defaults={"name": station_code}
-                )
-
-                # Calculate journey day
-                arrival_date = datetime.strptime(
-                    row["sch_arrival_date"].strip(),
-                    "%d %b %Y"
-                ).date()
-
-                day = (arrival_date - latest_date).days + 1
-
-                if day < 1:
-                    raise CommandError(
-                        f"Invalid arrival date for {station_code}"
-                    )
-
-                # Convert time strings into Python time objects
-                arrival = datetime.strptime(
-                    row["sch_arrival"].strip(),
-                    "%H:%M"
-                ).time()
-
-                departure = datetime.strptime(
-                    row["sch_departure"].strip(),
-                    "%H:%M"
-                ).time()
-
-                # Create or update each train stop
-                TrainStop.objects.update_or_create(
-                    train=train,
-                    order=order,
-                    defaults={
-                        "station": station,
-                        "arrival": arrival,
-                        "departure": departure,
-                        "day": day,
-                    }
-                )
-
-                imported_orders.append(order)
-
-            # Remove old extra stops if the timetable has fewer stops
-            TrainStop.objects.filter(
+        for order, row in enumerate(halts):
+            station, _ = Station.objects.get_or_create(
+                code=row["station_code"], defaults={"name": row["station_code"]})
+            arrival_date = datetime.strptime(row["sch_arrival_date"], "%d %b %Y").date()
+            TrainStop.objects.create(
                 train=train,
-                order__gt=len(imported_orders)
-            ).delete()
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"{train.number} {train.name}: "
-                f"{len(stops)} stops, as of {latest_date}"
+                station=station,
+                order=order,
+                arrival=row["sch_arrival"] if order > 0 else None,
+                departure=row["sch_departure"] if order < len(halts) - 1 else None,
+                day=(arrival_date - run_date).days + 1,
             )
-        )
+
+        self.stdout.write(self.style.SUCCESS(
+            f"{train.number} {train.name}: {len(halts)} stops, as of {run_date}"))
+        return "imported"

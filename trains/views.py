@@ -17,6 +17,7 @@ CLASSES = [("SL", "Sleeper (SL)"), ("3A", "AC 3 Tier (3A)"),
            ("2A", "AC 2 Tier (2A)"), ("1A", "AC First Class (1A)")]
 VALID_CLASSES = {code for code, _ in CLASSES}
 MAX_SAVED_SEARCHES = 20
+TIMETABLE_MAX_AGE_DAYS = 120  # older timetables are marked OUTDATED
 
 
 def duration_minutes(start, end):
@@ -33,13 +34,17 @@ def find_trains(source, destination, sort="departure"):
         for stop in TrainStop.objects.filter(
             station__code=destination, arrival__isnull=False)
     }
+    today = timezone.localdate()
     results = []
     for start in starts:
         end = ends.get(start.train_id)
         if end and start.order < end.order:
             minutes = duration_minutes(start, end)
+            stamped = start.train.timetable_date
             results.append({"train": start.train, "start": start, "end": end,
                             "minutes": minutes,
+                            "timetable_old": bool(stamped) and
+                            (today - stamped).days > TIMETABLE_MAX_AGE_DAYS,
                             "duration": f"{minutes // 60}h {minutes % 60}m"})
 
     if sort == "duration":

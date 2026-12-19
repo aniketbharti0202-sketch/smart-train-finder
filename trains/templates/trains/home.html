@@ -96,7 +96,8 @@
         {{ result.start.departure|time:"H:i" }} {{ source }} to
         {{ result.end.arrival|time:"H:i" }} {{ destination }} ({{ result.duration }})
     </p>
-    <p class="small mb-2">Timetable as of {{ result.train.timetable_date|date:"d M Y"|default:"unknown date" }}</p>
+    <p class="small mb-2">Timetable as of {{ result.train.timetable_date|date:"d M Y"|default:"unknown date" }}
+        {% if result.timetable_old %}<span class="badge text-bg-warning">OUTDATED</span>{% endif %}</p>
     <div>
         <a class="btn btn-outline-primary" href="{% url 'seats' result.train.number %}?{{ query }}">View seats</a>
     </div>
