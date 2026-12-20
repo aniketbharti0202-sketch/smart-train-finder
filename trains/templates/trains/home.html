@@ -100,6 +100,7 @@
         {% if result.timetable_old %}<span class="badge text-bg-warning">OUTDATED</span>{% endif %}</p>
     <div>
         <a class="btn btn-outline-primary" href="{% url 'seats' result.train.number %}?{{ query }}">View seats</a>
+        <a class="btn btn-primary" href="{% url 'book' %}?train={{ result.train.number }}&{{ query }}">Book on official site</a>
     </div>
 </div>
 {% empty %}

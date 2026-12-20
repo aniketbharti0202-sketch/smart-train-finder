@@ -27,6 +27,8 @@
             &nbsp; Class: {{ travel_class }} &nbsp; Journey starts: {{ report.journey_date|date:"d M Y" }}
         </p>
 
+        <p><a class="btn btn-primary" href="{% url 'book' %}?train={{ train.number }}&source={{ source }}&destination={{ destination }}&date={{ date }}&class={{ travel_class }}">Book on official site</a></p>
+
         {% if report.rows %}
         {% regroup report.rows by coach as coaches %}
         <ul class="legend mb-3">

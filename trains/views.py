@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from .booking import OFFICIAL_LINKS
 from .forms import RegisterForm
 from .models import FavouriteTrain, SavedSearch, Station, Train, TrainStop
 from .services import build_report
@@ -110,6 +111,38 @@ def seats(request, number):
         "date": date_text,
         "travel_class": travel_class,
         "report": report,
+    })
+
+
+def book(request):
+    """Tells the visitor where to buy a ticket. Sells nothing itself."""
+    number = request.GET.get("train", "").strip()
+    train = Train.objects.filter(number=number).first() if number else None
+    source = request.GET.get("source", "").strip().upper()
+    destination = request.GET.get("destination", "").strip().upper()
+    travel_class = clean_class(request.GET.get("class", "SL"))
+    date_text = request.GET.get("date", "")
+
+    try:
+        travel_date = date.fromisoformat(date_text)
+    except ValueError:
+        travel_date = None
+
+    label = vacant = None
+    if train and travel_date and source and destination:
+        report = build_report(train, travel_date, source, destination, travel_class)
+        if report:
+            label, vacant = report["label"], report["counts"]["vacant"]
+
+    return render(request, "trains/book.html", {
+        "train": train,
+        "source": source,
+        "destination": destination,
+        "date": travel_date,
+        "travel_class": travel_class,
+        "label": label,
+        "vacant": vacant,
+        "links": OFFICIAL_LINKS,
     })
 
 

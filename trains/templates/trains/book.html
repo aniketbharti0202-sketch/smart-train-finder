@@ -1,0 +1,62 @@
+{% extends "trains/base.html" %}
+
+{% block title %}Book on the official platforms{% endblock %}
+
+{% block header %}
+<header class="text-center py-4 px-3">
+    <h1 class="h2 fw-bold">Book on the official platforms</h1>
+    <p class="mb-0">You will leave this site to buy your ticket.</p>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning" role="alert">
+    <strong>This site does not sell tickets or take payments.</strong>
+    It is not connected to Indian Railways, IRCTC or CRIS. Booking and payment
+    happen only on the official platforms below.
+</div>
+
+{% if train %}
+<div class="card card-body mb-3">
+    <h2 class="h5">Your journey</h2>
+    <p class="mb-1"><strong>{{ train.number }} {{ train.name }}</strong></p>
+    <p class="mb-1">{{ source }} to {{ destination }}{% if date %} on {{ date|date:"d M Y" }}{% endif %}, class {{ travel_class }}</p>
+    <p class="small mb-0">Enter these details in the official app or website.</p>
+</div>
+
+{% if label %}
+<div class="alert {% if label == 'LIVE' %}alert-success{% else %}alert-secondary{% endif %}">
+    Our seat data for this journey is <strong>{{ label }}</strong>
+    {% if label != "LIVE" %}(not live, so it may not match real availability){% endif %}.
+    {% if vacant %}It shows {{ vacant }} fully vacant seat{{ vacant|pluralize }}.{% endif %}
+</div>
+{% endif %}
+{% endif %}
+
+<div class="card card-body mb-3">
+    <h2 class="h5">Reserved ticket</h2>
+    <p>Use the IRCTC website or the RailOne app. Search by train number and date.
+    A seat or berth that looks vacant here cannot be reserved from this site. The booking
+    system decides which berth you get, so you may not be able to choose a particular
+    seat number.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{{ links.irctc_web.url }}" target="_blank" rel="noopener noreferrer">{{ links.irctc_web.name }}</a>
+        <a class="btn btn-outline-primary" href="{{ links.railone_android.url }}" target="_blank" rel="noopener noreferrer">{{ links.railone_android.name }}</a>
+        <a class="btn btn-outline-primary" href="{{ links.railone_ios.url }}" target="_blank" rel="noopener noreferrer">{{ links.railone_ios.name }}</a>
+    </div>
+</div>
+
+<div class="card card-body mb-3">
+    <h2 class="h5">Unreserved (General) ticket</h2>
+    <p>The UTS app has been discontinued. Unreserved tickets are now booked in the
+    <strong>RailOne</strong> app, or at the station counter. A General ticket does not give you
+    a seat or berth, and not every train has General coaches. Check the current rules in the app.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{{ links.railone_android.url }}" target="_blank" rel="noopener noreferrer">{{ links.railone_android.name }}</a>
+        <a class="btn btn-outline-primary" href="{{ links.railone_ios.url }}" target="_blank" rel="noopener noreferrer">{{ links.railone_ios.name }}</a>
+    </div>
+</div>
+
+<p class="small">Look for the app published by the Centre for Railway Information Systems (CRIS).
+Never enter railway passwords or payment details on any other site.</p>
+{% endblock %}

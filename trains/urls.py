@@ -7,6 +7,7 @@ from .forms import LoginForm
 urlpatterns = [
     path("", views.home, name="home"),
     path("train/<str:number>/", views.seats, name="seats"),
+    path("book/", views.book, name="book"),
 
     path("register/", views.register, name="register"),
     path("login/", auth_views.LoginView.as_view(authentication_form=LoginForm), name="login"),
