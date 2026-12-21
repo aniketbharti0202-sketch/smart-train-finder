@@ -1,45 +1,57 @@
+
 """
 Django settings for the Smart Train Seat Vacancy Finder.
-
-Secrets and switches come from environment variables (or a .env file next to
-manage.py). Nothing secret is written in this file.
+Secrets and configuration are loaded from environment variables or .env.
 """
+
 import os
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 try:
     from dotenv import load_dotenv
-
-    load_dotenv(BASE_DIR / ".env")   # real environment variables win over .env
+    load_dotenv(BASE_DIR / ".env")
 except ImportError:
     pass
 
 
 def env_bool(name, default=False):
-    return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+    return os.environ.get(name, str(default)).strip().lower() in (
+        "1", "true", "yes", "on"
+    )
 
 
 def env_list(name, default=""):
-    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+    return [
+        item.strip()
+        for item in os.environ.get(name, default).split(",")
+        if item.strip()
+    ]
 
 
-# ---------- core ----------
+# ---------- Core settings ----------
 
-# Safe by default: debug is OFF unless you switch it on (in .env on your laptop)
 DEBUG = env_bool("DEBUG", False)
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
 if not SECRET_KEY:
     if not DEBUG:
-        raise ImproperlyConfigured("Set the SECRET_KEY environment variable.")
+        raise ImproperlyConfigured(
+            "Set the SECRET_KEY environment variable."
+        )
     SECRET_KEY = "django-insecure-local-development-only"
 
-ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]" if DEBUG else "")
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")   # e.g. https://myapp.onrender.com
+ALLOWED_HOSTS = env_list(
+    "ALLOWED_HOSTS",
+    "localhost,127.0.0.1,[::1]" if DEBUG else ""
+)
+
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -51,12 +63,11 @@ INSTALLED_APPS = [
     "trains",
 ]
 
+
 MIDDLEWARE = [
-    # Compresses pages (a big seat page shrinks to a fraction). It sits first so it
-    # runs last. Django masks its CSRF tokens differently in every response, which
-    # is what protects them from the BREACH attack that compression can enable.
     "django.middleware.gzip.GZipMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "trains.middleware.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -65,6 +76,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
 
 ROOT_URLCONF = "config.urls"
 
@@ -85,51 +97,91 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+
+# ---------- Database ----------
+
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        ssl_require=not DEBUG,
+    )
 }
 
+
+# ---------- Password validation ----------
+
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"
+    },
 ]
+
+
+# ---------- Internationalization ----------
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
 
+
+# ---------- Static files ----------
+
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+
+# ---------- Other settings ----------
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "home"
 
-# ---------- security ----------
 
-SESSION_COOKIE_AGE = 60 * 60 * 24 * 7        # stay logged in for 7 days at most
+# ---------- Security ----------
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
+
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
 
 if not DEBUG:
-    # Only for the real website (https). On your laptop DEBUG is on, so these stay off.
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
-    # Hosts like Render sit behind a proxy that tells us the original scheme.
-    # Only trust this header when such a proxy really sets it.
+
     if env_bool("TRUST_PROXY_SSL_HEADER", True):
-        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+        SECURE_PROXY_SSL_HEADER = (
+            "HTTP_X_FORWARDED_PROTO",
+            "https",
+        )
+
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    # Start small. Raise to a year (31536000) once everything works over https.
-    SECURE_HSTS_SECONDS = int(os.environ.get("HSTS_SECONDS", "3600"))
+
+    SECURE_HSTS_SECONDS = int(
+        os.environ.get("HSTS_SECONDS", "3600")
+    )
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    # We do not ask browsers to hard-code this site into their "preload" list.
-    # That is a long commitment that is hard to undo, so the warning is silenced on purpose.
+
     SILENCED_SYSTEM_CHECKS = ["security.W021"]
