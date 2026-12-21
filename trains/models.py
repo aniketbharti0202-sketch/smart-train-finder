@@ -130,10 +130,10 @@ class Reservation(models.Model):
     journey = models.ForeignKey(Journey, on_delete=models.CASCADE)
     seat = models.ForeignKey(Seat, on_delete=models.CASCADE)
     from_stop = models.ForeignKey(
-        TrainStop, on_delete=models.PROTECT, related_name="boardings"
+        TrainStop, on_delete=models.RESTRICT, related_name="boardings"
     )
     to_stop = models.ForeignKey(
-        TrainStop, on_delete=models.PROTECT, related_name="leavings"
+        TrainStop, on_delete=models.RESTRICT, related_name="leavings"
     )
 
     def clean(self):

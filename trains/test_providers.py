@@ -152,6 +152,14 @@ class CommandTests(ProviderBase):
                      "--source", "Demo", stdout=out)
         self.assertIn("1 seats imported", out.getvalue())
 
+    def test_command_prints_each_problem(self):
+        out = StringIO()
+        call_command("import_vacancy",
+                     self.write(HEADER + "00001,2026-12-22,S9,1,GWL,BPL\n"),
+                     "--source", "Demo", stdout=out)
+        self.assertIn("0 seats imported", out.getvalue())
+        self.assertIn("not set up", out.getvalue())
+
     def test_command_rejects_unknown_source(self):
         with self.assertRaises(CommandError):
             call_command("import_vacancy", self.write(HEADER), "--source", "Nope")

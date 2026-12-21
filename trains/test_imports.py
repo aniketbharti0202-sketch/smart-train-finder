@@ -9,7 +9,8 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
-from trains.models import Station, Train, TrainStop
+from trains.models import (Coach, DataSource, Journey, Reservation, Seat, Station,
+                           Train, TrainStop)
 
 HEADER = ["date", "train_no", "train_name", "train_type", "seq", "station_code",
           "halts_here", "sch_arrival", "sch_arrival_date", "sch_departure"]
@@ -105,6 +106,59 @@ class ImportTrainTests(TestCase):
         self.assertIn("1 imported", output)
         self.assertIn("1 unreadable", output)
         self.assertEqual(Train.objects.count(), 1)
+
+
+class ReimportWithBookingsTests(TestCase):
+    """Importing a train again must never destroy or crash on its bookings."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.path = self.dir / "a.csv"
+        write_csv(self.path, GOOD_RUN)
+        run("import_train", str(self.path))
+        self.train = Train.objects.get(number="12345")
+        coach = Coach.objects.create(train=self.train, number="S1", travel_class="SL")
+        seat = Seat.objects.create(coach=coach, number=1, berth="LB")
+        journey = Journey.objects.create(train=self.train, date=date(2026, 8, 20))
+        stops = list(self.train.stops.order_by("order"))
+        Reservation.objects.create(journey=journey, seat=seat,
+                                   from_stop=stops[0], to_stop=stops[2])
+
+    def test_same_route_refreshes_times_and_keeps_bookings(self):
+        changed = [r[:9] + ["09:45:00"] if r[5] == "AAA" else r for r in GOOD_RUN]
+        write_csv(self.path, changed)
+        output = run("import_train", str(self.path))
+        self.assertIn("1 imported", output)
+        first = self.train.stops.order_by("order").first()
+        self.assertEqual(first.departure.strftime("%H:%M"), "09:45")
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_same_route_keeps_the_same_stop_rows(self):
+        before = list(self.train.stops.order_by("order").values_list("pk", flat=True))
+        run("import_train", str(self.path))
+        self.assertEqual(list(self.train.stops.order_by("order").values_list("pk", flat=True)), before)
+
+    def test_changed_route_with_bookings_is_locked_and_nothing_changes(self):
+        other = [r[:5] + ["NEW" if r[5] == "BBB" else r[5]] + r[6:] for r in GOOD_RUN]
+        other = [r[:2] + ["RENAMED"] + r[3:] for r in other]
+        write_csv(self.path, other)
+        output = run("import_train", str(self.path))
+        self.assertIn("1 locked", output)
+        self.assertIn("has bookings", output)
+        self.train.refresh_from_db()
+        self.assertEqual(self.train.name, "TEST EXP")
+        self.assertEqual(list(self.train.stops.order_by("order").values_list("station__code", flat=True)),
+                         ["AAA", "BBB", "CCC"])
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    def test_changed_route_without_bookings_is_replaced(self):
+        Reservation.objects.all().delete()
+        other = [r[:5] + ["NEW" if r[5] == "BBB" else r[5]] + r[6:] for r in GOOD_RUN]
+        write_csv(self.path, other)
+        output = run("import_train", str(self.path))
+        self.assertIn("1 imported", output)
+        self.assertEqual(list(self.train.stops.order_by("order").values_list("station__code", flat=True)),
+                         ["AAA", "NEW", "CCC"])
 
 
 class ImportStationsTests(TestCase):

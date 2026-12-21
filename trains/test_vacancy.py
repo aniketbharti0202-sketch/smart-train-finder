@@ -43,6 +43,15 @@ class VacancyReportTests(TestCase):
         call_command("seed_sample", stdout=StringIO())
         self.assertEqual(statuses(self.report("GWL", "BPL"))["S4-34"], "partial")
 
+    def test_reseeding_keeps_data_that_was_imported_later(self):
+        from trains.providers import import_csv_text
+        source = DataSource.objects.get(name="Demo data")
+        import_csv_text("train_no,journey_date,coach,seat,from_station,to_station\n"
+                        f"00001,{self.today},S2,23,GWL,VGLJ\n", source)
+        call_command("seed_sample", stdout=StringIO())      # must not crash
+        row = next(r for r in self.report("GWL", "BPL")["rows"] if r["seat"] == 23)
+        self.assertEqual(row["occupied"], "GWL to VGLJ")
+
     def test_wrong_direction_returns_none(self):
         self.assertIsNone(self.report("BPL", "GWL"))
 

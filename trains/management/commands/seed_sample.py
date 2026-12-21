@@ -11,7 +11,7 @@ DAYS_AHEAD = 7
 
 
 class Command(BaseCommand):
-    help = "Adds SAMPLE data for the next few days"
+    help = "Adds SAMPLE data for the next few days. Seats that already have data are left untouched."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -54,9 +54,11 @@ class Command(BaseCommand):
             for seat, bookings in seats:
                 if bookings is None:
                     continue
-                SeatOccupancy.objects.update_or_create(
+                _, new_seat = SeatOccupancy.objects.get_or_create(
                     journey=journey, seat=seat,
                     defaults={"source": source, "updated_at": timezone.now()})
+                if not new_seat:
+                    continue   # already has data (seeded or imported): leave it alone
                 for start, end in bookings:
                     fields = dict(journey=journey, seat=seat,
                                   from_stop=stops[start], to_stop=stops[end])

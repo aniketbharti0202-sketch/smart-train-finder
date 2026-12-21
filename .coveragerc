@@ -1,0 +1,12 @@
+[run]
+source = trains, config
+omit =
+    */migrations/*
+    */test_*.py
+    config/wsgi.py
+    config/asgi.py
+
+[report]
+show_missing = True
+skip_empty = True
+skip_covered = False
