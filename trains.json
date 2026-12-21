@@ -1,0 +1,392 @@
+[
+  {
+    "model": "trains.train",
+    "pk": 1,
+    "fields": {
+      "number": "00001",
+      "name": "Sample Express",
+      "timetable_date": null
+    }
+  },
+  {
+    "model": "trains.train",
+    "pk": 2,
+    "fields": {
+      "number": "01028",
+      "name": "GKP DR SPL",
+      "timetable_date": "2026-08-22"
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 1,
+    "fields": {
+      "train": 1,
+      "station": 1,
+      "order": 0,
+      "arrival": "08:00:00",
+      "departure": "08:00:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 2,
+    "fields": {
+      "train": 1,
+      "station": 2,
+      "order": 1,
+      "arrival": "09:30:00",
+      "departure": "09:30:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 3,
+    "fields": {
+      "train": 1,
+      "station": 3,
+      "order": 2,
+      "arrival": "11:30:00",
+      "departure": "11:30:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 4,
+    "fields": {
+      "train": 1,
+      "station": 4,
+      "order": 3,
+      "arrival": "13:30:00",
+      "departure": "13:30:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 32,
+    "fields": {
+      "train": 2,
+      "station": 5,
+      "order": 0,
+      "arrival": null,
+      "departure": "14:20:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 33,
+    "fields": {
+      "train": 2,
+      "station": 6,
+      "order": 1,
+      "arrival": "15:19:00",
+      "departure": "15:22:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 34,
+    "fields": {
+      "train": 2,
+      "station": 7,
+      "order": 2,
+      "arrival": "15:44:00",
+      "departure": "15:46:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 35,
+    "fields": {
+      "train": 2,
+      "station": 8,
+      "order": 3,
+      "arrival": "16:27:00",
+      "departure": "16:29:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 36,
+    "fields": {
+      "train": 2,
+      "station": 9,
+      "order": 4,
+      "arrival": "16:55:00",
+      "departure": "17:00:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 37,
+    "fields": {
+      "train": 2,
+      "station": 10,
+      "order": 5,
+      "arrival": "18:00:00",
+      "departure": "18:02:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 38,
+    "fields": {
+      "train": 2,
+      "station": 11,
+      "order": 6,
+      "arrival": "18:47:00",
+      "departure": "18:57:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 39,
+    "fields": {
+      "train": 2,
+      "station": 12,
+      "order": 7,
+      "arrival": "19:10:00",
+      "departure": "19:15:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 40,
+    "fields": {
+      "train": 2,
+      "station": 13,
+      "order": 8,
+      "arrival": "19:53:00",
+      "departure": "19:55:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 41,
+    "fields": {
+      "train": 2,
+      "station": 14,
+      "order": 9,
+      "arrival": "21:30:00",
+      "departure": "21:50:00",
+      "day": 1
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 42,
+    "fields": {
+      "train": 2,
+      "station": 15,
+      "order": 10,
+      "arrival": "00:45:00",
+      "departure": "00:47:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 43,
+    "fields": {
+      "train": 2,
+      "station": 16,
+      "order": 11,
+      "arrival": "01:23:00",
+      "departure": "01:25:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 44,
+    "fields": {
+      "train": 2,
+      "station": 17,
+      "order": 12,
+      "arrival": "03:03:00",
+      "departure": "03:08:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 45,
+    "fields": {
+      "train": 2,
+      "station": 18,
+      "order": 13,
+      "arrival": "04:23:00",
+      "departure": "04:25:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 46,
+    "fields": {
+      "train": 2,
+      "station": 19,
+      "order": 14,
+      "arrival": "05:40:00",
+      "departure": "06:10:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 47,
+    "fields": {
+      "train": 2,
+      "station": 20,
+      "order": 15,
+      "arrival": "06:48:00",
+      "departure": "06:50:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 48,
+    "fields": {
+      "train": 2,
+      "station": 21,
+      "order": 16,
+      "arrival": "07:22:00",
+      "departure": "07:24:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 49,
+    "fields": {
+      "train": 2,
+      "station": 22,
+      "order": 17,
+      "arrival": "07:49:00",
+      "departure": "07:51:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 50,
+    "fields": {
+      "train": 2,
+      "station": 23,
+      "order": 18,
+      "arrival": "10:25:00",
+      "departure": "10:30:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 51,
+    "fields": {
+      "train": 2,
+      "station": 3,
+      "order": 19,
+      "arrival": "11:40:00",
+      "departure": "11:45:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 52,
+    "fields": {
+      "train": 2,
+      "station": 24,
+      "order": 20,
+      "arrival": "13:50:00",
+      "departure": "13:55:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 53,
+    "fields": {
+      "train": 2,
+      "station": 25,
+      "order": 21,
+      "arrival": "15:15:00",
+      "departure": "15:25:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 54,
+    "fields": {
+      "train": 2,
+      "station": 26,
+      "order": 22,
+      "arrival": "16:18:00",
+      "departure": "16:20:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 55,
+    "fields": {
+      "train": 2,
+      "station": 27,
+      "order": 23,
+      "arrival": "19:45:00",
+      "departure": "19:50:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 56,
+    "fields": {
+      "train": 2,
+      "station": 28,
+      "order": 24,
+      "arrival": "23:27:00",
+      "departure": "23:30:00",
+      "day": 2
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 57,
+    "fields": {
+      "train": 2,
+      "station": 29,
+      "order": 25,
+      "arrival": "02:40:00",
+      "departure": "02:43:00",
+      "day": 3
+    }
+  },
+  {
+    "model": "trains.trainstop",
+    "pk": 58,
+    "fields": {
+      "train": 2,
+      "station": 30,
+      "order": 26,
+      "arrival": "03:30:00",
+      "departure": null,
+      "day": 3
+    }
+  }
+]
