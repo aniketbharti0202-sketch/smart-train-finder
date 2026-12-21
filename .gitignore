@@ -1,3 +1,17 @@
+# Python
+venv/
+__pycache__/
+*.pyc
 
+# Secrets and local data: never commit these
+.env
+db.sqlite3
+data/
+
+# Test and build output
 .coverage
 htmlcov/
+staticfiles/
+
+# Editor
+.vscode/

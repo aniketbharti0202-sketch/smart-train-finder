@@ -1,0 +1,5 @@
+# Everything needed for development and testing.
+# Install with: pip install -r requirements-dev.txt
+-r requirements.txt
+coverage
+pip-audit
